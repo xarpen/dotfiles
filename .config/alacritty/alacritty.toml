@@ -26,7 +26,8 @@ mods = "Control"
 
 [window]
 decorations = "none"
-opacity = 0.75
+opacity = 0.95
+blur = true
 startup_mode = "maximized"
 
 [[keyboard.bindings]]
