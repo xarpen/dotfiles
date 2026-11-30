@@ -18,11 +18,13 @@ fi
 path=("$HOME/.local/bin" "$HOME/.cargo/bin" $path)
 
 p() { ping 8.8.8.8 }
-clear() { tput clear }
 kilall() { command killall "$@" }
-(( $+commands[pacman] )) && alias pacrem='sudo pacman -Rns'
+if (( $+commands[pacman] )); then
+  pacrem() { sudo pacman -Rns "$@" }
+fi
 
-if [[ ! -o interactive ]]; then
+if [[ ! -o interactive || ! -t 0 || ! -t 1 ]]; then
+  export PAGER=${PAGER:-cat} GIT_PAGER=${GIT_PAGER:-cat}
   [[ -r ~/.zshrc-extra ]] && source ~/.zshrc-extra
   return 0
 fi
@@ -44,8 +46,19 @@ unset _dir
 autoload -Uz compinit add-zsh-hook vcs_info
 _cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
 mkdir -p -m 700 -- "$_cache"
-compinit -d "$_cache/zcompdump"
+compinit -d "$_cache/zcompdump-$ZSH_VERSION"
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*' cache-path "$_cache"
 unset _cache
+
+if (( $+commands[pacman] )); then
+  _dotfiles_pacrem() {
+    local -a packages
+    packages=("${(@f)$(command pacman -Qq 2>/dev/null)}")
+    compadd -a packages
+  }
+  compdef _dotfiles_pacrem pacrem
+fi
 
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 zstyle ':completion:*' menu select

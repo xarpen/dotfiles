@@ -221,15 +221,15 @@
   </Behaviours>
   <Tools>
     <Viewer Enabled="True">
-      <Path>/usr/bin/subl</Path>
+      <Path>subl</Path>
       <Parameters/>
       <RunInTerminal>False</RunInTerminal>
       <KeepTerminalOpen>False</KeepTerminalOpen>
     </Viewer>
     <Editor Enabled="True">
-      <Path>/usr/bin/subl</Path>
+      <Path>subl</Path>
       <Parameters/>
-      <RunInTerminal>True</RunInTerminal>
+      <RunInTerminal>False</RunInTerminal>
       <KeepTerminalOpen>False</KeepTerminalOpen>
     </Editor>
     <Differ Enabled="True">

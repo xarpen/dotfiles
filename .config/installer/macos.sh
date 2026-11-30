@@ -2,10 +2,14 @@
 set -euo pipefail
 
 formulae=(
-  fd git git-lfs jq less ripgrep tree zoxide zsh-autosuggestions zsh-completions
+  fd git git-lfs jq less ripgrep tree zenity zoxide zsh-autosuggestions zsh-completions
   zsh-syntax-highlighting
 )
 casks=(alacritty sublime-text)
+
+if [[ ! -x /usr/bin/trash ]]; then
+  formulae+=(trash)
+fi
 
 if [[ $# -gt 1 ]]; then
   echo 'Usage: macos.sh [--plan]' >&2
