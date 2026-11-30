@@ -7,10 +7,6 @@ formulae=(
 )
 casks=(alacritty sublime-text)
 
-if [[ ! -x /usr/bin/trash ]]; then
-  formulae+=(trash)
-fi
-
 if [[ $# -gt 1 ]]; then
   echo 'Usage: macos.sh [--plan]' >&2
   exit 2

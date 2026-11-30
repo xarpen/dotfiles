@@ -18,6 +18,7 @@ fi
 path=("$HOME/.local/bin" "$HOME/.cargo/bin" $path)
 
 p() { ping 8.8.8.8 }
+clear() { tput clear }
 kilall() { command killall "$@" }
 if (( $+commands[pacman] )); then
   pacrem() { sudo pacman -Rns "$@" }

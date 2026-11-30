@@ -18,11 +18,9 @@ local function trash_command()
     if system == "Linux" then
         return {"gio", "trash", "--"}
     elseif system == "Darwin" then
-        for _, path in ipairs({"/usr/bin/trash", "/opt/homebrew/opt/trash/bin/trash", "/usr/local/opt/trash/bin/trash"}) do
-            local info = utils.file_info(path)
-            if info and info.is_file then
-                return {path}
-            end
+        local info = utils.file_info("/usr/bin/trash")
+        if info and info.is_file then
+            return {"/usr/bin/trash"}
         end
     end
 end
