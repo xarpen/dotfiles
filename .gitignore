@@ -15,12 +15,10 @@
 !/.config/doublecmd/colors.json
 !/.config/doublecmd/doublecmd.cfg
 !/.config/doublecmd/doublecmd.xml
-!/.config/doublecmd/extassoc.xml
 !/.config/doublecmd/highlighters.xml
 !/.config/doublecmd/multiarc.ini
 !/.config/doublecmd/pixmaps.txt
 !/.config/doublecmd/shortcuts.scf
-!/.config/doublecmd/wfx.ini
 
 !/.config/installer/
 !/.config/installer/arch-root.sh
@@ -32,7 +30,6 @@
 !/.config/mpv/mpv.conf
 
 !/.config/mpv/scripts/
-!/.config/mpv/scripts/SimpleUndo.lua
 !/.config/mpv/scripts/delete_file.lua
 !/.config/mpv/scripts/zenity-open-files.lua
 

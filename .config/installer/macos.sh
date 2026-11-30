@@ -61,14 +61,26 @@ fi
 
 eval "$("$brew_bin" shellenv bash)"
 
-brew install "${formulae[@]}"
+installed=$(brew list --formula)
+missing=()
+for formula in "${formulae[@]}"; do
+  if ! grep -Fxq "$formula" <<< "$installed"; then
+    missing+=("$formula")
+  fi
+done
+
+if (( ${#missing[@]} )); then
+  brew install "${missing[@]}"
+fi
+
+installed_casks=$(brew list --cask)
 
 for cask in "${casks[@]}"; do
   case $cask in
     alacritty) app=Alacritty.app ;;
     sublime-text) app='Sublime Text.app' ;;
   esac
-  if [[ ! -d /Applications/"$app" && ! -d "$HOME/Applications/$app" ]]; then
+  if ! grep -Fxq "$cask" <<< "$installed_casks" && [[ ! -d /Applications/"$app" && ! -d "$HOME/Applications/$app" ]]; then
     brew install --cask "$cask"
   fi
 done

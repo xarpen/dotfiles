@@ -68,25 +68,34 @@ fi
 
 sed -i -E 's/^[[:space:]]*#[[:space:]]*Color[[:space:]]*$/Color/; s/^[[:space:]]*#[[:space:]]*ParallelDownloads = 5[[:space:]]*$/ParallelDownloads = 5/' /etc/pacman.conf
 
-if ! pacman-conf --repo-list | grep -Fx multilib >/dev/null; then
+repos=$(pacman-conf --repo-list)
+if ! grep -Fxq multilib <<< "$repos"; then
   printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
 fi
 
-add_repo() {
-  local name=$1 server=$2 url=$3 key=$4 answer
-  if pacman-conf --repo-list | grep -Fx "$name" >/dev/null; then
-    return
+add_repo() (
+  local name=$1 server=$2 url=$3 fingerprint=$4 repos key_dir actual
+  repos=$(pacman-conf --repo-list)
+  if grep -Fxq "$name" <<< "$repos"; then
+    return 0
   fi
-  curl -fsSL "$url" | pacman-key --add -
-  pacman-key --finger "$key"
-  read -r -p "Trust the displayed $name signing key? [y/N] " answer
-  [[ $answer == [yY] ]] || exit 1
-  pacman-key --lsign-key "$key"
+
+  key_dir=$(mktemp -d)
+  trap 'rm -rf -- "$key_dir"' EXIT
+  curl -fsSL "$url" -o "$key_dir/key"
+  actual=$(gpg --batch --homedir "$key_dir" --with-colons --show-keys "$key_dir/key" |
+    awk -F: '$1 == "pub" { primary = 1; next } $1 == "fpr" && primary { print $10; primary = 0 }')
+  if [[ $actual != "$fingerprint" ]]; then
+    printf 'Unexpected signing key for %s: %s\n' "$name" "$actual" >&2
+    return 1
+  fi
+  pacman-key --add "$key_dir/key"
+  pacman-key --lsign-key "$fingerprint"
   printf '\n[%s]\nServer = %s\n' "$name" "$server" >> /etc/pacman.conf
-}
+)
 
 add_repo sublime-text https://download.sublimetext.com/arch/stable/x86_64 \
-  https://download.sublimetext.com/sublimehq-pub.gpg 8A8F901A
+  https://download.sublimetext.com/sublimehq-pub.gpg 1EDDE2CDFC025D17F6DA9EC0ADAE6AD28A8F901A
 
 if $surface; then
   add_repo linux-surface https://pkg.surfacelinux.com/arch/ \

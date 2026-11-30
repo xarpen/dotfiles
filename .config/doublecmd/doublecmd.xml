@@ -242,7 +242,7 @@
   </Tools>
   <Fonts>
     <Main>
-      <Name>Segoe UI</Name>
+      <Name>Sans Serif</Name>
       <Size>18</Size>
       <Style>0</Style>
       <Quality>0</Quality>
@@ -260,7 +260,7 @@
       <Quality>0</Quality>
     </Viewer>
     <ViewerBook>
-      <Name>Segoe UI</Name>
+      <Name>Sans Serif</Name>
       <Size>12</Size>
       <Style>0</Style>
       <Quality>0</Quality>
@@ -278,25 +278,25 @@
       <Quality>0</Quality>
     </Console>
     <PathEdit>
-      <Name>Segoe UI</Name>
+      <Name>Sans Serif</Name>
       <Size>12</Size>
       <Style>0</Style>
       <Quality>0</Quality>
     </PathEdit>
     <FunctionButtons>
-      <Name>Segoe UI</Name>
+      <Name>Sans Serif</Name>
       <Size>12</Size>
       <Style>0</Style>
       <Quality>0</Quality>
     </FunctionButtons>
     <SearchResults>
-      <Name>Segoe UI</Name>
+      <Name>Sans Serif</Name>
       <Size>13</Size>
       <Style>0</Style>
       <Quality>0</Quality>
     </SearchResults>
     <TreeViewMenu>
-      <Name>Segoe UI</Name>
+      <Name>Sans Serif</Name>
       <Size>10</Size>
       <Style>0</Style>
       <Quality>0</Quality>
@@ -788,7 +788,7 @@
           <Width>502</Width>
           <Align>0</Align>
           <Font>
-            <Name>Segoe UI</Name>
+            <Name>Sans Serif</Name>
             <Size>18</Size>
             <Style>0</Style>
             <Quality>0</Quality>
@@ -804,7 +804,7 @@
           <Width>122</Width>
           <Align>0</Align>
           <Font>
-            <Name>Segoe UI</Name>
+            <Name>Sans Serif</Name>
             <Size>18</Size>
             <Style>0</Style>
             <Quality>0</Quality>
@@ -820,7 +820,7 @@
           <Width>140</Width>
           <Align>1</Align>
           <Font>
-            <Name>Segoe UI</Name>
+            <Name>Sans Serif</Name>
             <Size>18</Size>
             <Style>0</Style>
             <Quality>0</Quality>
@@ -836,7 +836,7 @@
           <Width>171</Width>
           <Align>1</Align>
           <Font>
-            <Name>Segoe UI</Name>
+            <Name>Sans Serif</Name>
             <Size>18</Size>
             <Style>0</Style>
             <Quality>0</Quality>
@@ -862,7 +862,7 @@
           <Width>253</Width>
           <Align>0</Align>
           <Font>
-            <Name>Segoe UI</Name>
+            <Name>Sans Serif</Name>
             <Size>15</Size>
             <Style>0</Style>
             <Quality>0</Quality>
@@ -878,7 +878,7 @@
           <Width>76</Width>
           <Align>0</Align>
           <Font>
-            <Name>Segoe UI</Name>
+            <Name>Sans Serif</Name>
             <Size>15</Size>
             <Style>0</Style>
             <Quality>0</Quality>
@@ -894,7 +894,7 @@
           <Width>127</Width>
           <Align>1</Align>
           <Font>
-            <Name>Segoe UI</Name>
+            <Name>Sans Serif</Name>
             <Size>15</Size>
             <Style>0</Style>
             <Quality>0</Quality>
@@ -910,7 +910,7 @@
           <Width>0</Width>
           <Align>1</Align>
           <Font>
-            <Name>Segoe UI</Name>
+            <Name>Sans Serif</Name>
             <Size>15</Size>
             <Style>0</Style>
             <Quality>0</Quality>
