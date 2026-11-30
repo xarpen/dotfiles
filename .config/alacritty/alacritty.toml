@@ -11,7 +11,7 @@ mods = "Control"
 
 [[keyboard.bindings]]
 chars = "\u0003"
-key = "C"
+key = "X"
 mods = "Control"
 
 [[keyboard.bindings]]

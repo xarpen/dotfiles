@@ -1,1 +1,1 @@
-general {browser /usr/bin/xdg-open terminal {alacritty --title=%t --command %c} runasroot {%terminal(echo "%p" ; su --command="%p" ; read -p "%close")} tmpdir /tmp allerrors 0 fontincrement 2} geometry {main {1920 957} text {1916 996} import {600 400}} fileselection {lastdir ~/}
+general {browser /usr/bin/xdg-open terminal {alacritty --title=%t --command %c} runasroot {%terminal(echo "%p" ; su --command="%p" ; read -p "%close")} tmpdir /tmp allerrors 0 fontincrement 2} geometry {main {1920 1080} text {1920 1080} import {600 400}} fileselection {lastdir ~/}

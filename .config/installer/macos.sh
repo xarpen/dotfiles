@@ -1,7 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
-formulae=(git git-lfs zoxide zsh-autosuggestions zsh-completions zsh-syntax-highlighting)
+formulae=(
+  fd git git-lfs jq ripgrep tree zoxide zsh-autosuggestions zsh-completions
+  zsh-syntax-highlighting
+)
 casks=(alacritty sublime-text)
 
 if [[ $# -gt 1 ]]; then
