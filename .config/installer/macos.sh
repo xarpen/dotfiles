@@ -1,32 +1,16 @@
 #!/bin/bash
 set -euo pipefail
 
+if [[ $(uname -s) != Darwin || $EUID -eq 0 ]]; then
+  echo 'Run on macOS as your regular user.' >&2
+  exit 1
+fi
+
 formulae=(
   fd git git-lfs jq less ripgrep tree zenity zoxide zsh-autosuggestions zsh-completions
   zsh-syntax-highlighting
 )
 casks=(alacritty sublime-text)
-
-if [[ $# -gt 1 ]]; then
-  echo 'Usage: macos.sh [--plan]' >&2
-  exit 2
-fi
-
-case ${1:-} in
-  --plan)
-    printf '[Formulae]\n%s\n' "${formulae[@]}"
-    printf '\n[Casks]\n%s\n' "${casks[@]}"
-    exit 0
-    ;;
-  -h|--help) echo 'Usage: macos.sh [--plan]'; exit 0 ;;
-  '') ;;
-  *) echo "Unknown option: $1" >&2; exit 2 ;;
-esac
-
-if [[ $(uname -s) != Darwin || $EUID -eq 0 ]]; then
-  echo 'Run on macOS as your regular user.' >&2
-  exit 1
-fi
 
 if ! xcode-select -p >/dev/null 2>&1; then
   xcode-select --install

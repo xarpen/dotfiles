@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
+if [[ $EUID -ne 0 || ! -f /etc/arch-release ]] || ! command -v pacman >/dev/null; then
+  echo 'Run on the installed Arch system as root.' >&2
+  exit 1
+fi
+
 packages=(
   alacritty aria2 baobab base-devel blender deluge-gtk dos2unix dotnet-sdk
   doublecmd-qt5 fail2ban fd gdm git git-lfs gnome-calculator gnome-clocks
@@ -13,17 +18,23 @@ packages=(
   zsh-syntax-highlighting
 )
 
-surface=false
-plan=false
+if [[ ! -r /sys/class/dmi/id/product_name ]]; then
+  echo 'Cannot identify hardware.' >&2
+  exit 1
+fi
 
-for arg in "$@"; do
-  case $arg in
-    --surface) surface=true ;;
-    --plan) plan=true ;;
-    -h|--help) echo 'Usage: arch-root.sh [--surface] [--plan]'; exit 0 ;;
-    *) echo "Unknown option: $arg" >&2; exit 2 ;;
-  esac
-done
+model=$(< /sys/class/dmi/id/product_name)
+if [[ -z $model ]]; then
+  echo 'Cannot identify hardware.' >&2
+  exit 1
+fi
+
+surface=false
+case $model in
+  Surface*|Microsoft\ Surface*) surface=true ;;
+esac
+
+printf 'Detected hardware: %s\n' "$model"
 
 if $surface; then
   packages+=(linux-surface linux-surface-headers iptsd mesa lib32-mesa)
@@ -35,27 +46,12 @@ if $surface; then
 else
   packages+=(nvidia-open-dkms lib32-nvidia-utils)
   headers=()
-  if command -v pacman >/dev/null; then
-    for kernel in linux linux-lts linux-zen linux-hardened; do
-      if pacman -Q "$kernel" >/dev/null 2>&1; then
-        headers+=("$kernel-headers")
-      fi
-    done
-  fi
-  packages+=("${headers[@]}")
-fi
+  for kernel in linux linux-lts linux-zen linux-hardened; do
+    if pacman -Q "$kernel" >/dev/null 2>&1; then
+      headers+=("$kernel-headers")
+    fi
+  done
 
-if $plan; then
-  printf '%s\n' "${packages[@]}"
-  exit 0
-fi
-
-if [[ $EUID -ne 0 || ! -f /etc/arch-release ]] || ! command -v pacman >/dev/null; then
-  echo 'Run on the installed Arch system as root.' >&2
-  exit 1
-fi
-
-if ! $surface; then
   if [[ ${#headers[@]} -eq 0 ]]; then
     echo 'No supported installed kernel found for NVIDIA DKMS.' >&2
     exit 1
@@ -64,6 +60,8 @@ if ! $surface; then
     echo 'NVIDIA early loading requires mkinitcpio.' >&2
     exit 1
   fi
+
+  packages+=("${headers[@]}")
 fi
 
 sed -i -E 's/^[[:space:]]*#[[:space:]]*Color[[:space:]]*$/Color/; s/^[[:space:]]*#[[:space:]]*ParallelDownloads = 5[[:space:]]*$/ParallelDownloads = 5/' /etc/pacman.conf
@@ -114,9 +112,7 @@ if ! $surface; then
   printf '%s\n' 'MODULES+=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)' > /etc/mkinitcpio.conf.d/90-dotfiles-nvidia.conf
   printf '%s\n' 'options nvidia_drm modeset=1 fbdev=1' > /etc/modprobe.d/90-dotfiles-nvidia.conf
   mkinitcpio -P
-fi
-
-if $surface; then
+else
   systemctl enable iptsd.service
   echo 'Check your bootloader and select the Surface kernel before rebooting.'
 fi
