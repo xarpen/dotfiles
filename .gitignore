@@ -12,13 +12,11 @@
 !.config/
 !.config/wpaperd/
 !.config/wofi/
-!.config/waybar/
 !.config/pavucontrol-qt/
 !.config/mpv/
 !.config/mpv/scripts/
 !.config/installer/
-!.config/hypr/
-!.config/hypr/**
+!.config/installer/*.sh
 !.config/flameshot/
 !.config/dunst/
 !.config/doublecmd/
