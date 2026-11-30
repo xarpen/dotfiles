@@ -2,7 +2,7 @@
 set -euo pipefail
 
 formulae=(
-  fd git git-lfs jq ripgrep tree zoxide zsh-autosuggestions zsh-completions
+  fd git git-lfs jq less ripgrep tree zoxide zsh-autosuggestions zsh-completions
   zsh-syntax-highlighting
 )
 casks=(alacritty sublime-text)
