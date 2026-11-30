@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<doublecmd DCVersion="1.2.6 beta" ConfigVersion="15">
+<doublecmd DCVersion="1.2.11 gamma" ConfigVersion="16">
   <Toolbars>
     <MainToolbar>
       <Row>
@@ -153,12 +153,12 @@
   </Toolbars>
   <MainWindow>
     <Position Save="True">
-      <Left>0</Left>
-      <Top>1080</Top>
-      <Width>1912</Width>
-      <Height>963</Height>
+      <Left>1920</Left>
+      <Top>0</Top>
+      <Width>1920</Width>
+      <Height>1006</Height>
       <PixelsPerInch>96</PixelsPerInch>
-      <Maximized>False</Maximized>
+      <Maximized>True</Maximized>
       <Splitter>50</Splitter>
     </Position>
   </MainWindow>
@@ -243,7 +243,7 @@
   <Fonts>
     <Main>
       <Name>Segoe UI</Name>
-      <Size>15</Size>
+      <Size>18</Size>
       <Style>0</Style>
       <Quality>0</Quality>
     </Main>
@@ -588,14 +588,13 @@
     <CustomIcons>0</CustomIcons>
     <PixelsPerInch>96</PixelsPerInch>
     <ShowInMenus Enabled="True">
-      <Size>32</Size>
+      <Size>16</Size>
     </ShowInMenus>
     <ShowButtonGlyphs>0</ShowButtonGlyphs>
   </Icons>
   <IgnoreList Enabled="False">
     <IgnoreListFile>%DC_CONFIG_PATH%/ignorelist.txt</IgnoreListFile>
   </IgnoreList>
-  <DirectoryHotList/>
   <Viewer>
     <PreviewVisible>True</PreviewVisible>
     <ImageStretch>True</ImageStretch>
@@ -790,7 +789,7 @@
           <Align>0</Align>
           <Font>
             <Name>Segoe UI</Name>
-            <Size>15</Size>
+            <Size>18</Size>
             <Style>0</Style>
             <Quality>0</Quality>
           </Font>
@@ -806,7 +805,7 @@
           <Align>0</Align>
           <Font>
             <Name>Segoe UI</Name>
-            <Size>15</Size>
+            <Size>18</Size>
             <Style>0</Style>
             <Quality>0</Quality>
           </Font>
@@ -822,7 +821,7 @@
           <Align>1</Align>
           <Font>
             <Name>Segoe UI</Name>
-            <Size>15</Size>
+            <Size>18</Size>
             <Style>0</Style>
             <Quality>0</Quality>
           </Font>
@@ -838,7 +837,7 @@
           <Align>1</Align>
           <Font>
             <Name>Segoe UI</Name>
-            <Size>15</Size>
+            <Size>18</Size>
             <Style>0</Style>
             <Quality>0</Quality>
           </Font>

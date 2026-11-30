@@ -26,5 +26,10 @@ mods = "Control"
 
 [window]
 decorations = "none"
-opacity = 0.9
+opacity = 0.75
 startup_mode = "maximized"
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"

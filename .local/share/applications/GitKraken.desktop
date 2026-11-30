@@ -2,11 +2,9 @@
 Name=GitKraken
 Comment=Unleash your repo
 GenericName=Git Client
-Exec=gitkraken %f
+Exec=/opt/gitkraken/gitkraken %U
 Icon=gitkraken-icon.png
-Terminal=false
 Type=Application
 StartupNotify=true
 Categories=GNOME;GTK;Development;RevisionControl;
 StartupWMClass=gitkraken
-MimeType=x-scheme-handler/gitkraken;
