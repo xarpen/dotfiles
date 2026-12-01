@@ -68,3 +68,7 @@ for cask in "${casks[@]}"; do
     brew install --cask "$cask"
   fi
 done
+
+if [[ ! -d /Applications/PureRef.app && ! -d "$HOME/Applications/PureRef.app" ]]; then
+  echo "PureRef: https://www.pureref.com/download.php?forcePlatform=mac"
+fi
