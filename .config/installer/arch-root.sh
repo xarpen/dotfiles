@@ -7,7 +7,7 @@ if [[ $EUID -ne 0 || ! -f /etc/arch-release ]] || ! command -v pacman >/dev/null
 fi
 
 packages=(
-  alacritty aria2 baobab base-devel blender deluge-gtk dos2unix dotnet-sdk
+  alacritty aria2 baobab base-devel blender curl deluge-gtk dos2unix dotnet-sdk
   doublecmd-qt5 fail2ban fd gdm git git-lfs gnome-calculator gnome-clocks
   gnome-control-center gnome-disk-utility gnome-extensions-app gnome-keyring
   gnome-remote-desktop gnome-shell-extension-appindicator gnome-shell-extensions
@@ -102,6 +102,12 @@ if $surface; then
 fi
 
 pacman -Syu --needed "${packages[@]}"
+
+if [[ ! -x /usr/local/bin/unity ]]; then
+  curl -fsSL https://unity.com/install.sh | env UNITY_CLI_HOME=/usr/local bash
+fi
+/usr/local/bin/unity --version
+install -d -m 0755 /opt/Unity/Hub/Editor
 
 if ! $surface; then
   if ! find /usr/lib/modules -name 'nvidia.ko*' -print -quit | grep -q .; then
