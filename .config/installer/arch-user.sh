@@ -8,7 +8,7 @@ fi
 
 packages=(
   aimp bottles clion dotool dropbox gitkraken google-chrome google-earth-pro
-  librewolf-bin pureref rider spotify tkpacman tmog-bin unityhub xnviewmp
+  librewolf-bin pureref rider spotify tkpacman tmog-bin xnviewmp
 )
 
 if pacman -Q linux-surface >/dev/null 2>&1; then
