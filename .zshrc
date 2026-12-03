@@ -166,6 +166,73 @@ _dotfiles_forward_char() {
   fi
 }
 
+_dotfiles_extend_selection() {
+  if (( ! REGION_ACTIVE )); then
+    MARK=$CURSOR
+    REGION_ACTIVE=1
+  fi
+  zle .$1
+  REGION_ACTIVE=1
+}
+
+_dotfiles_select_left() { _dotfiles_extend_selection backward-char }
+_dotfiles_select_right() { _dotfiles_extend_selection forward-char }
+_dotfiles_select_word_left() { _dotfiles_extend_selection backward-word }
+_dotfiles_select_word_right() { _dotfiles_extend_selection forward-word }
+_dotfiles_select_home() { _dotfiles_extend_selection beginning-of-line }
+_dotfiles_select_end() { _dotfiles_extend_selection end-of-line }
+
+_dotfiles_home() { REGION_ACTIVE=0; zle .beginning-of-line }
+_dotfiles_end() { REGION_ACTIVE=0; zle .end-of-line }
+_dotfiles_buffer_start() { REGION_ACTIVE=0; CURSOR=0 }
+_dotfiles_buffer_end() { REGION_ACTIVE=0; CURSOR=${#BUFFER} }
+
+_dotfiles_kill_word_left() {
+  _dotfiles_delete_selection || zle .backward-kill-word
+}
+
+_dotfiles_kill_word_right() {
+  _dotfiles_delete_selection || zle .kill-word
+}
+
+_dotfiles_duplicate_line() {
+  REGION_ACTIVE=0
+  local left=${LBUFFER##*$'\n'} right=${RBUFFER%%$'\n'*}
+  local -i pos=$CURSOR
+  RBUFFER="$right"$'\n'"$left$right${RBUFFER:${#right}}"
+  CURSOR=$((pos + ${#left} + ${#right} + 1))
+}
+
+_dotfiles_delete_line() {
+  REGION_ACTIVE=0
+  local left=${LBUFFER##*$'\n'} right=${RBUFFER%%$'\n'*}
+  local -i start=$((CURSOR - ${#left})) end=$((CURSOR + ${#right}))
+  if (( end < ${#BUFFER} )); then
+    (( ++end ))
+  elif (( start > 0 )); then
+    (( --start ))
+  fi
+  BUFFER="${BUFFER:0:$start}${BUFFER:$end}"
+  CURSOR=$start
+}
+
+_dotfiles_newline() {
+  _dotfiles_delete_selection || true
+  LBUFFER+=$'\n'
+}
+
+_dotfiles_paste() {
+  _dotfiles_delete_selection || true
+  zle .bracketed-paste
+}
+
+for _widget in select_left select_right select_word_left select_word_right select_home select_end \
+  home end buffer_start buffer_end kill_word_left kill_word_right duplicate_line delete_line newline; do
+  zle -N "_dotfiles_$_widget"
+done
+unset _widget
+zle -N bracketed-paste _dotfiles_paste
+
 zle -N _dotfiles_select_all
 zle -N _dotfiles_clear_selection
 zle -N _dotfiles_copy_selection
@@ -188,10 +255,27 @@ for _keymap in emacs viins; do
   bindkey -M "$_keymap" '^[[99;5u' _dotfiles_copy_selection
   bindkey -M "$_keymap" '^[[1;5D' _dotfiles_backward_word
   bindkey -M "$_keymap" '^[[1;5C' _dotfiles_forward_word
-  bindkey -M "$_keymap" '^[[H' beginning-of-line
-  bindkey -M "$_keymap" '^[[F' end-of-line
-  bindkey -M "$_keymap" '^[OH' beginning-of-line
-  bindkey -M "$_keymap" '^[OF' end-of-line
+  bindkey -M "$_keymap" '^[[H' _dotfiles_home
+  bindkey -M "$_keymap" '^[[F' _dotfiles_end
+  bindkey -M "$_keymap" '^[OH' _dotfiles_home
+  bindkey -M "$_keymap" '^[OF' _dotfiles_end
+  bindkey -M "$_keymap" '^[[1;2D' _dotfiles_select_left
+  bindkey -M "$_keymap" '^[[1;2C' _dotfiles_select_right
+  bindkey -M "$_keymap" '^[[1;6D' _dotfiles_select_word_left
+  bindkey -M "$_keymap" '^[[1;6C' _dotfiles_select_word_right
+  bindkey -M "$_keymap" '^[[1;2H' _dotfiles_select_home
+  bindkey -M "$_keymap" '^[[1;2F' _dotfiles_select_end
+  bindkey -M "$_keymap" '^[[1;5H' _dotfiles_buffer_start
+  bindkey -M "$_keymap" '^[[1;5F' _dotfiles_buffer_end
+  bindkey -M "$_keymap" '^[[127;5u' _dotfiles_kill_word_left
+  bindkey -M "$_keymap" '^H' _dotfiles_kill_word_left
+  bindkey -M "$_keymap" '^[[3;5~' _dotfiles_kill_word_right
+  bindkey -M "$_keymap" '^D' _dotfiles_duplicate_line
+  bindkey -M "$_keymap" '^[[107;6u' _dotfiles_delete_line
+  bindkey -M "$_keymap" '^[[13;6u' _dotfiles_newline
+  bindkey -M "$_keymap" '^[[1;5A' history-beginning-search-backward
+  bindkey -M "$_keymap" '^[[1;5B' history-beginning-search-forward
+  bindkey -M "$_keymap" '^@' _dotfiles_complete
   bindkey -M "$_keymap" '^[[3~' delete-char
   bindkey -M "$_keymap" '\e\e' _dotfiles_sudo
 done

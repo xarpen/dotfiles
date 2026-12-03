@@ -54,6 +54,224 @@ action = "CreateNewWindow"
 key = "T"
 mods = "Control"
 
+# Editor, navigation, search and window shortcuts.
+[[keyboard.bindings]]
+key = "ArrowLeft"
+mods = "Shift"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;2D"
+
+[[keyboard.bindings]]
+key = "ArrowLeft"
+mods = "Control|Shift"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;6D"
+
+[[keyboard.bindings]]
+key = "ArrowRight"
+mods = "Shift"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;2C"
+
+[[keyboard.bindings]]
+key = "ArrowRight"
+mods = "Control|Shift"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;6C"
+
+[[keyboard.bindings]]
+key = "Home"
+mods = "Shift"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;2H"
+
+[[keyboard.bindings]]
+key = "Home"
+mods = "Control"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;5H"
+
+[[keyboard.bindings]]
+key = "End"
+mods = "Shift"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;2F"
+
+[[keyboard.bindings]]
+key = "End"
+mods = "Control"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;5F"
+
+[[keyboard.bindings]]
+key = "Backspace"
+mods = "Control"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[127;5u"
+
+[[keyboard.bindings]]
+key = "Delete"
+mods = "Control"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[3;5~"
+
+[[keyboard.bindings]]
+key = "K"
+mods = "Control|Shift"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[107;6u"
+
+[[keyboard.bindings]]
+key = "Enter"
+mods = "Control|Shift"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[13;6u"
+
+[[keyboard.bindings]]
+key = "ArrowUp"
+mods = "Control"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;5A"
+
+[[keyboard.bindings]]
+key = "ArrowDown"
+mods = "Control"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;5B"
+
+[[keyboard.bindings]]
+key = "Space"
+mods = "Control"
+mode = "~Alt|~Vi|~Search"
+chars = "\u0000"
+
+[[keyboard.bindings]]
+key = "W"
+mods = "Control"
+mode = "~Search"
+action = "Quit"
+
+[[keyboard.bindings]]
+key = "N"
+mods = "Control"
+mode = "~Search"
+action = "CreateNewWindow"
+
+[[keyboard.bindings]]
+key = "="
+mods = "Control"
+action = "IncreaseFontSize"
+
+[[keyboard.bindings]]
+key = "+"
+mods = "Control"
+action = "IncreaseFontSize"
+
+[[keyboard.bindings]]
+key = "NumpadAdd"
+mods = "Control"
+action = "IncreaseFontSize"
+
+[[keyboard.bindings]]
+key = "-"
+mods = "Control"
+action = "DecreaseFontSize"
+
+[[keyboard.bindings]]
+key = "NumpadSubtract"
+mods = "Control"
+action = "DecreaseFontSize"
+
+[[keyboard.bindings]]
+key = "0"
+mods = "Control"
+action = "ResetFontSize"
+
+[[keyboard.bindings]]
+key = "F"
+mods = "Control|Shift"
+mode = "~Search|~Alt"
+action = "SearchForward"
+
+[[keyboard.bindings]]
+key = "F3"
+mode = "Search"
+action = "SearchFocusNext"
+
+[[keyboard.bindings]]
+key = "F3"
+mods = "Shift"
+mode = "Search"
+action = "SearchFocusPrevious"
+
+[[keyboard.bindings]]
+key = "F11"
+action = "ToggleFullscreen"
+
+[[keyboard.bindings]]
+key = "V"
+mods = "Control|Shift"
+mode = "~Vi"
+action = "Paste"
+
+[[keyboard.bindings]]
+key = "V"
+mods = "Control|Shift"
+mode = "Vi|Search"
+action = "Paste"
+
+[[keyboard.bindings]]
+key = "A"
+mods = "Control|Shift"
+mode = "~Vi|~Alt|~Search"
+action = "ToggleViMode"
+
+[[keyboard.bindings]]
+key = "A"
+mods = "Control|Shift"
+mode = "~Alt|~Search"
+action = "ClearSelection"
+
+[[keyboard.bindings]]
+key = "A"
+mods = "Control|Shift"
+mode = "~Alt|~Search"
+action = "ScrollToTop"
+
+[[keyboard.bindings]]
+key = "A"
+mods = "Control|Shift"
+mode = "~Alt|~Search"
+action = "High"
+
+[[keyboard.bindings]]
+key = "A"
+mods = "Control|Shift"
+mode = "~Alt|~Search"
+action = "ToggleLineSelection"
+
+[[keyboard.bindings]]
+key = "A"
+mods = "Control|Shift"
+mode = "~Alt|~Search"
+action = "ScrollToBottom"
+
+[[keyboard.bindings]]
+key = "A"
+mods = "Control|Shift"
+mode = "~Alt|~Search"
+action = "Low"
+
+[[keyboard.bindings]]
+key = "Escape"
+mode = "Vi|~Search"
+action = "ClearSelection"
+
+[[keyboard.bindings]]
+key = "Escape"
+mode = "Vi|~Search"
+action = "ToggleViMode"
+
 [window]
 decorations = "none"
 opacity = 0.95
