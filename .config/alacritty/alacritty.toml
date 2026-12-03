@@ -4,10 +4,34 @@ shape = "Beam"
 [font]
 size = 14
 
+# Copy terminal text first, then allow Zsh to copy its active region.
 [[keyboard.bindings]]
 action = "Copy"
 key = "C"
 mods = "Control"
+
+[[keyboard.bindings]]
+key = "C"
+mods = "Control"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[99;5u"
+
+[[keyboard.bindings]]
+action = "Copy"
+key = "C"
+mods = "Control|Shift"
+
+[[keyboard.bindings]]
+key = "ArrowLeft"
+mods = "Control"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;5D"
+
+[[keyboard.bindings]]
+key = "ArrowRight"
+mods = "Control"
+mode = "~Alt|~Vi|~Search"
+chars = "\u001B[1;5C"
 
 [[keyboard.bindings]]
 chars = "\u0003"

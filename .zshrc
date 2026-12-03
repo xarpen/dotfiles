@@ -67,12 +67,12 @@ zstyle ':completion:*' menu select
 setopt PROMPT_SUBST
 zstyle ':vcs_info:*' enable git
 zstyle ':vcs_info:git:*' check-for-changes true
-zstyle ':vcs_info:git:*' stagedstr '+'
-zstyle ':vcs_info:git:*' unstagedstr '✗'
-zstyle ':vcs_info:git:*' formats '%F{blue}git:(%F{red}%b%F{blue})%f %F{yellow}%c%u%f '
-zstyle ':vcs_info:git:*' actionformats '%F{blue}git:(%F{red}%b|%a%F{blue})%f %F{yellow}%c%u%f '
+zstyle ':vcs_info:git:*' stagedstr ' +'
+zstyle ':vcs_info:git:*' unstagedstr ' ✗'
+zstyle ':vcs_info:git:*' formats '%F{blue}git:(%F{red}%b%F{blue})%f%F{yellow}%c%u%f'
+zstyle ':vcs_info:git:*' actionformats '%F{blue}git:(%F{red}%b|%a%F{blue})%f%F{yellow}%c%u%f'
 add-zsh-hook precmd vcs_info
-PROMPT='%(?:%F{green}➜:%F{red}➜)%f  %F{cyan}%c%f ${vcs_info_msg_0_}'
+PROMPT='%(?:%F{green}➜:%F{red}➜)%f %F{cyan}%c%f${vcs_info_msg_0_:+ ${vcs_info_msg_0_}} '
 
 _dotfiles_complete() {
   zle -R '...'
@@ -92,10 +92,100 @@ _dotfiles_sudo() {
   fi
 }
 
+# IDE-style command line editing.
+bindkey -e
+WORDCHARS='_'
+
+_dotfiles_select_all() {
+  MARK=0
+  CURSOR=${#BUFFER}
+  REGION_ACTIVE=1
+}
+
+_dotfiles_copy_selection() {
+  (( REGION_ACTIVE && MARK != CURSOR )) || return 0
+  local -i start=$(( MARK < CURSOR ? MARK : CURSOR ))
+  local -i end=$(( MARK > CURSOR ? MARK : CURSOR ))
+  local encoded
+  encoded=$(printf '%s' "${BUFFER:$start:$((end - start))}" | command base64 | command tr -d '\r\n') || return 1
+  # OSC 52 writes to the terminal's clipboard, including over SSH.
+  printf '\e]52;c;%s\a' "$encoded" > /dev/tty
+}
+
+_dotfiles_delete_selection() {
+  (( REGION_ACTIVE )) || return 1
+  local -i start=$(( MARK < CURSOR ? MARK : CURSOR ))
+  local -i end=$(( MARK > CURSOR ? MARK : CURSOR ))
+  BUFFER="${BUFFER:0:$start}${BUFFER:$end}"
+  CURSOR=$start
+  REGION_ACTIVE=0
+}
+
+_dotfiles_self_insert() {
+  _dotfiles_delete_selection || true
+  zle .self-insert
+}
+
+_dotfiles_backspace() {
+  _dotfiles_delete_selection || zle .backward-delete-char
+}
+
+_dotfiles_delete() {
+  _dotfiles_delete_selection || zle .delete-char
+}
+
+_dotfiles_backward_word() {
+  REGION_ACTIVE=0
+  zle .backward-word
+}
+
+_dotfiles_forward_word() {
+  REGION_ACTIVE=0
+  zle .forward-word
+}
+
+_dotfiles_backward_char() {
+  if (( REGION_ACTIVE )); then
+    CURSOR=$(( MARK < CURSOR ? MARK : CURSOR ))
+    REGION_ACTIVE=0
+  else
+    zle .backward-char
+  fi
+}
+
+_dotfiles_forward_char() {
+  if (( REGION_ACTIVE )); then
+    CURSOR=$(( MARK > CURSOR ? MARK : CURSOR ))
+    REGION_ACTIVE=0
+  else
+    zle .forward-char
+  fi
+}
+
+zle -N _dotfiles_select_all
+zle -N _dotfiles_copy_selection
+zle -N _dotfiles_backward_word
+zle -N _dotfiles_forward_word
+zle -N self-insert _dotfiles_self_insert
+zle -N backward-delete-char _dotfiles_backspace
+zle -N delete-char _dotfiles_delete
+zle -N backward-char _dotfiles_backward_char
+zle -N forward-char _dotfiles_forward_char
+
 zle -N _dotfiles_complete
 zle -N _dotfiles_sudo
 for _keymap in emacs viins; do
   bindkey -M "$_keymap" '^I' _dotfiles_complete
+  bindkey -M "$_keymap" '^A' _dotfiles_select_all
+  bindkey -M "$_keymap" '^Z' undo
+  bindkey -M "$_keymap" '^[[99;5u' _dotfiles_copy_selection
+  bindkey -M "$_keymap" '^[[1;5D' _dotfiles_backward_word
+  bindkey -M "$_keymap" '^[[1;5C' _dotfiles_forward_word
+  bindkey -M "$_keymap" '^[[H' beginning-of-line
+  bindkey -M "$_keymap" '^[[F' end-of-line
+  bindkey -M "$_keymap" '^[OH' beginning-of-line
+  bindkey -M "$_keymap" '^[OF' end-of-line
+  bindkey -M "$_keymap" '^[[3~' delete-char
   bindkey -M "$_keymap" '\e\e' _dotfiles_sudo
 done
 unset _keymap
