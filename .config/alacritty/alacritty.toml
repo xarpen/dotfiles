@@ -44,6 +44,12 @@ key = "V"
 mods = "Control"
 
 [[keyboard.bindings]]
+key = "F"
+mods = "Control"
+mode = "~Search|~Alt"
+action = "SearchBackward"
+
+[[keyboard.bindings]]
 action = "CreateNewWindow"
 key = "T"
 mods = "Control"

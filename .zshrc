@@ -102,6 +102,10 @@ _dotfiles_select_all() {
   REGION_ACTIVE=1
 }
 
+_dotfiles_clear_selection() {
+  REGION_ACTIVE=0
+}
+
 _dotfiles_copy_selection() {
   (( REGION_ACTIVE && MARK != CURSOR )) || return 0
   local -i start=$(( MARK < CURSOR ? MARK : CURSOR ))
@@ -163,6 +167,7 @@ _dotfiles_forward_char() {
 }
 
 zle -N _dotfiles_select_all
+zle -N _dotfiles_clear_selection
 zle -N _dotfiles_copy_selection
 zle -N _dotfiles_backward_word
 zle -N _dotfiles_forward_word
@@ -178,6 +183,8 @@ for _keymap in emacs viins; do
   bindkey -M "$_keymap" '^I' _dotfiles_complete
   bindkey -M "$_keymap" '^A' _dotfiles_select_all
   bindkey -M "$_keymap" '^Z' undo
+  bindkey -M "$_keymap" '^Y' redo
+  bindkey -M "$_keymap" '^[' _dotfiles_clear_selection
   bindkey -M "$_keymap" '^[[99;5u' _dotfiles_copy_selection
   bindkey -M "$_keymap" '^[[1;5D' _dotfiles_backward_word
   bindkey -M "$_keymap" '^[[1;5C' _dotfiles_forward_word
