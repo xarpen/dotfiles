@@ -4,17 +4,29 @@ shape = "Beam"
 [font]
 size = 14
 
-# Copy terminal text first, then allow Zsh to copy its active region.
+# Ctrl+C normally sends SIGINT (or reaches ZLE while editing).
+# Alacritty cannot condition a binding on a mouse selection, so copy it on release.
+[selection]
+save_to_clipboard = true
+
+# In Vi selection mode, Ctrl+C copies and returns to normal mode.
 [[keyboard.bindings]]
-action = "Copy"
 key = "C"
 mods = "Control"
+mode = "Vi|~Search"
+action = "Copy"
 
 [[keyboard.bindings]]
 key = "C"
 mods = "Control"
-mode = "~Alt|~Vi|~Search"
-chars = "\u001B[99;5u"
+mode = "Vi|~Search"
+action = "ClearSelection"
+
+[[keyboard.bindings]]
+key = "C"
+mods = "Control"
+mode = "Vi|~Search"
+action = "ToggleViMode"
 
 [[keyboard.bindings]]
 action = "Copy"

@@ -106,8 +106,25 @@ _dotfiles_clear_selection() {
   REGION_ACTIVE=0
 }
 
+# Keep the tty's normal interrupt character outside ZLE.
+# While editing, let ZLE receive Ctrl+C; Ctrl+G remains an interrupt.
+_dotfiles_edit_intr() {
+  command stty intr '^G' < /dev/tty
+}
+
+_dotfiles_restore_intr() {
+  command stty intr '^C' < /dev/tty
+}
+
+autoload -Uz add-zle-hook-widget
+add-zle-hook-widget line-init _dotfiles_edit_intr
+add-zle-hook-widget line-finish _dotfiles_restore_intr
+
 _dotfiles_copy_selection() {
-  (( REGION_ACTIVE && MARK != CURSOR )) || return 0
+  if (( ! REGION_ACTIVE || MARK == CURSOR )); then
+    zle .send-break
+    return
+  fi
   local -i start=$(( MARK < CURSOR ? MARK : CURSOR ))
   local -i end=$(( MARK > CURSOR ? MARK : CURSOR ))
   local encoded
@@ -252,7 +269,7 @@ for _keymap in emacs viins; do
   bindkey -M "$_keymap" '^Z' undo
   bindkey -M "$_keymap" '^Y' redo
   bindkey -M "$_keymap" '^[' _dotfiles_clear_selection
-  bindkey -M "$_keymap" '^[[99;5u' _dotfiles_copy_selection
+  bindkey -M "$_keymap" '^C' _dotfiles_copy_selection
   bindkey -M "$_keymap" '^[[1;5D' _dotfiles_backward_word
   bindkey -M "$_keymap" '^[[1;5C' _dotfiles_forward_word
   bindkey -M "$_keymap" '^[[H' _dotfiles_home
