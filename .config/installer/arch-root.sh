@@ -123,4 +123,7 @@ else
   echo 'Check your bootloader and select the Surface kernel before rebooting.'
 fi
 
+# GDM keyboard layout
+localectl --no-convert set-x11-keymap us
+
 systemctl enable gdm.service

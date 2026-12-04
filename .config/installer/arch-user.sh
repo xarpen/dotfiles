@@ -37,3 +37,12 @@ fi
 
 sudo sed -i -E 's/^[[:space:]]*#[[:space:]]*(BottomUp|RemoveMake|CleanAfter)(.*)$/\1\2/' /etc/paru.conf
 paru -Syu --needed "${packages[@]}"
+
+# GNOME keyboard layouts
+gsettings set org.gnome.desktop.input-sources sources \
+  "[('xkb', 'us'), ('xkb', 'ru+unipunct')]"
+
+gsettings set org.gnome.desktop.input-sources mru-sources \
+  "[('xkb', 'us'), ('xkb', 'ru+unipunct')]"
+
+gsettings set org.gnome.desktop.input-sources per-window false
