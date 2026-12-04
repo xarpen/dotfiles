@@ -308,6 +308,10 @@ for _plugin in zsh-autosuggestions zsh-syntax-highlighting; do
     "/usr/share/zsh/plugins/$_plugin/$_plugin.zsh"; do
     if [[ -r $_file ]]; then
       source "$_file"
+      if [[ $_plugin == zsh-autosuggestions ]] && (( ! ${ZSH_AUTOSUGGEST_ACCEPT_WIDGETS[(I)_dotfiles_end]} )); then
+        # Accept history suggestions with the custom End widget.
+        ZSH_AUTOSUGGEST_ACCEPT_WIDGETS+=(_dotfiles_end)
+      fi
       break
     fi
   done
