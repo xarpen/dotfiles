@@ -46,3 +46,9 @@ gsettings set org.gnome.desktop.input-sources mru-sources \
   "[('xkb', 'us'), ('xkb', 'ru+unipunct')]"
 
 gsettings set org.gnome.desktop.input-sources per-window false
+
+# GNOME window and application switching
+gsettings set org.gnome.desktop.wm.keybindings switch-applications "['<Super>Tab']"
+gsettings set org.gnome.desktop.wm.keybindings switch-applications-backward "['<Shift><Super>Tab']"
+gsettings set org.gnome.desktop.wm.keybindings switch-windows "['<Alt>Tab']"
+gsettings set org.gnome.desktop.wm.keybindings switch-windows-backward "['<Shift><Alt>Tab']"
