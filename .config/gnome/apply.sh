@@ -6,8 +6,32 @@ if [[ $EUID -eq 0 ]]; then
   exit 1
 fi
 
+# Support first-time recovery from a TTY, before GNOME is running.
+if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
+  exec dbus-run-session -- bash "$0" "$@"
+fi
 config_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
+# Keep the full prior dconf state only in a private local backup.
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
+mkdir -p "$state_dir"
+backup_dir=$(mktemp -d "$state_dir/gnome-backup.XXXXXX")
+chmod 700 "$backup_dir"
+(umask 077; dconf dump /org/gnome/ > "$backup_dir/gnome.dconf")
+printf 'Local GNOME backup: %s\n' "$backup_dir"
 dconf load /org/gnome/ < "$config_dir/settings.dconf"
+
+# Proprietary Microsoft fonts are not redistributed. Prefer installed originals,
+# otherwise use the open fonts installed by the Arch package manager.
+if command -v fc-match >/dev/null; then
+  if ! fc-match -f '%{family}\n' 'Segoe UI' | grep -Fiq 'Segoe UI'; then
+    gsettings set org.gnome.desktop.interface font-name 'Noto Sans 11'
+    gsettings set org.gnome.desktop.interface document-font-name 'Noto Sans 11'
+  fi
+  if ! fc-match -f '%{family}\n' Consolas | grep -Fiq Consolas; then
+    gsettings set org.gnome.desktop.interface monospace-font-name 'DejaVu Sans Mono 11'
+  fi
+fi
 
 # Merge portable shortcuts with existing local shortcuts, without replacing
 # the user's list or activating a second shortcut for the same key.
@@ -30,7 +54,10 @@ for id in audio-player browser file-manager git-client gradia screenshot termina
       break
     fi
     if [[ $(dconf read "${existing}binding") == "$binding" ]]; then
-      if [[ $(dconf read "${existing}command") != "$command" ]]; then
+      old_command=$(dconf read "${existing}command")
+      if [[ $id == screenshot && $old_command == "'flatpak run org.flameshot.Flameshot gui'" ]]; then
+        dconf write "${existing}command" "$command"
+      elif [[ $old_command != "$command" ]]; then
         printf 'Keeping existing shortcut for %s\n' "$binding" >&2
       fi
       found=true
@@ -49,17 +76,5 @@ for id in audio-player browser file-manager git-client gradia screenshot termina
 done
 gsettings set "$schema" custom-keybindings "$bindings"
 
-# Only enable already-installed extensions; never download extensions or
-# override GNOME's extension version checks.
-if installed=$(gnome-extensions list 2>/dev/null); then
-  while IFS= read -r extension; do
-    [[ -n $extension ]] || continue
-    if grep -Fxq -- "$extension" <<< "$installed"; then
-      gnome-extensions enable "$extension" || printf 'Could not enable %s\n' "$extension" >&2
-    else
-      printf 'GNOME extension not installed: %s\n' "$extension" >&2
-    fi
-  done < "$config_dir/extensions.txt"
-else
-  echo 'GNOME Shell unavailable; extension activation skipped.' >&2
-fi
+# Download only compatible versions of the explicitly listed extensions.
+bash "$config_dir/extensions.sh"

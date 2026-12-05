@@ -53,7 +53,7 @@ for formula in "${formulae[@]}"; do
   fi
 done
 
-if (( ${#missing[@]} )); then
+if [[ ${missing[0]+set} ]]; then
   brew install "${missing[@]}"
 fi
 

@@ -149,7 +149,7 @@ name='Gradia'
 
 [settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-screenshot]
 binding='<Control>p'
-command='flatpak run org.flameshot.Flameshot gui'
+command='flameshot gui'
 name='screenshot'
 
 [settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-terminal]
