@@ -7,12 +7,12 @@ if [[ $EUID -ne 0 || ! -f /etc/arch-release ]] || ! command -v pacman >/dev/null
 fi
 
 packages=(
-  alacritty aria2 baobab base-devel blender curl deluge-gtk dos2unix dotnet-sdk
+  alacritty aria2 baobab base-devel blender ccache clang cmake curl deluge-gtk dos2unix dotnet-sdk
   doublecmd-qt5 fail2ban fd gdm git git-lfs gnome-calculator gnome-clocks
   gnome-control-center gnome-disk-utility gnome-extensions-app gnome-keyring
   gnome-remote-desktop gnome-shell-extension-appindicator gnome-shell-extensions
-  gnome-tweaks gradia ifuse jq less libreoffice-fresh mono-msbuild mpv-mpris nano nautilus
-  networkmanager-l2tp oath-toolkit obs-studio openrgb pavucontrol-qt ripgrep samba
+  gnome-tweaks gradia ifuse jq less libreoffice-fresh lld mold mono-msbuild mpv-mpris nano nautilus
+  networkmanager-l2tp ninja oath-toolkit obs-studio openrgb pavucontrol-qt ripgrep samba
   seahorse steam sublime-text subversion telegram-desktop tldr tree unison
   xdg-desktop-portal-gnome zenity zoxide zsh zsh-autosuggestions zsh-completions
   zsh-syntax-highlighting

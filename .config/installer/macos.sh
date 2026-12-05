@@ -7,7 +7,7 @@ if [[ $(uname -s) != Darwin || $EUID -eq 0 ]]; then
 fi
 
 formulae=(
-  fd git git-lfs jq less ripgrep tree zenity zoxide zsh-autosuggestions zsh-completions
+  ccache cmake fd git git-lfs jq less ninja ripgrep tree zenity zoxide zsh-autosuggestions zsh-completions
   zsh-syntax-highlighting
 )
 casks=(alacritty sublime-text)
