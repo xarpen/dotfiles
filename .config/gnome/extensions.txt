@@ -1,0 +1,9 @@
+dash-to-panel@jderose9.github.com
+drive-menu@gnome-shell-extensions.gcampax.github.com
+arcmenu@arcmenu.com
+blur-my-shell@aunetx
+color-picker@tuberry
+smart-auto-move@khimaros.com
+fq@megh
+grand-theft-focus@zalckos.github.com
+appindicatorsupport@rgcjonas.gmail.com

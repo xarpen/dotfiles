@@ -1,0 +1,303 @@
+# Portable GNOME preferences. Local history, paths and private shortcuts are intentionally excluded.
+
+[desktop/input-sources]
+mru-sources=[('xkb', 'us'), ('xkb', 'ru+unipunct')]
+per-window=false
+show-all-sources=true
+sources=[('xkb', 'us'), ('xkb', 'ru+unipunct')]
+xkb-options=['terminate:ctrl_alt_bksp', 'lv3:caps_switch_latch']
+
+[desktop/interface]
+clock-format='24h'
+clock-show-weekday=false
+cursor-size=24
+cursor-theme='default'
+document-font-name='Segoe UI 11'
+enable-animations=true
+enable-hot-corners=false
+font-antialiasing='grayscale'
+font-hinting='slight'
+font-name='Segoe UI 11'
+monospace-font-name='Consolas 11'
+
+[desktop/notifications]
+show-banners=true
+show-in-lock-screen=false
+
+[desktop/peripherals/keyboard]
+numlock-state=false
+
+[desktop/peripherals/mouse]
+speed=0.0
+
+[desktop/peripherals/touchpad]
+two-finger-scrolling-enabled=true
+
+[desktop/search-providers]
+disabled=['org.gnome.Epiphany.desktop', 'org.gnome.Software.desktop', 'org.gnome.Characters.desktop', 'org.gnome.Contacts.desktop', 'org.gnome.Calendar.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.clocks.desktop', 'org.gnome.seahorse.Application.desktop']
+sort-order=['org.gnome.Settings.desktop', 'org.gnome.Contacts.desktop', 'org.gnome.Nautilus.desktop']
+
+[desktop/sound]
+event-sounds=false
+
+[desktop/wm/keybindings]
+activate-window-menu=@as []
+begin-move=@as []
+begin-resize=@as []
+close=['<Alt>q']
+cycle-group=@as []
+cycle-group-backward=@as []
+maximize=@as []
+minimize=@as []
+move-to-monitor-down=['<Control><Alt>Down']
+move-to-monitor-left=['<Control><Alt>Left']
+move-to-monitor-right=['<Control><Alt>Right']
+move-to-monitor-up=['<Control><Alt>Up']
+move-to-workspace-1=['<Control><Super>1']
+move-to-workspace-2=['<Control><Super>2']
+move-to-workspace-3=['<Control><Super>3']
+move-to-workspace-4=['<Control><Super>4']
+move-to-workspace-last=@as []
+move-to-workspace-left=['<Control><Super>Left']
+move-to-workspace-right=['<Control><Super>Right']
+panel-run-dialog=@as []
+show-desktop=['<Super>d']
+switch-applications=['<Super>Tab']
+switch-applications-backward=['<Shift><Super>Tab']
+switch-group=@as []
+switch-group-backward=@as []
+switch-input-source=['<Shift>Alt_L']
+switch-to-workspace-1=['<Super>1']
+switch-to-workspace-2=['<Super>2']
+switch-to-workspace-3=['<Super>3']
+switch-to-workspace-4=['<Super>4']
+switch-to-workspace-down=@as []
+switch-to-workspace-left=['<Super>Left']
+switch-to-workspace-right=['<Super>Right']
+switch-to-workspace-up=@as []
+switch-windows=['<Alt>Tab']
+switch-windows-backward=['<Shift><Alt>Tab']
+toggle-fullscreen=['<Alt>e']
+toggle-maximized=['<Alt>Return']
+unmaximize=@as []
+
+[desktop/wm/preferences]
+action-double-click-titlebar='toggle-maximize'
+action-right-click-titlebar='none'
+button-layout='appmenu:close'
+focus-mode='click'
+mouse-button-modifier='disabled'
+resize-with-right-button=true
+
+[mutter]
+check-alive-timeout=uint32 60000
+edge-tiling=true
+overlay-key='Super_L'
+
+[nautilus/icon-view]
+default-zoom-level='large'
+
+[nautilus/list-view]
+default-zoom-level='medium'
+
+[nautilus/preferences]
+default-folder-viewer='list-view'
+search-filter-time-type='last_modified'
+
+[settings-daemon/plugins/color]
+night-light-enabled=true
+night-light-schedule-automatic=false
+night-light-schedule-from=18.0
+night-light-schedule-to=8.0
+night-light-temperature=uint32 3320
+
+[settings-daemon/plugins/media-keys]
+help=@as []
+magnifier=@as []
+magnifier-zoom-in=@as []
+magnifier-zoom-out=@as []
+next=['AudioNext']
+play=['AudioPlay']
+previous=['AudioPrev']
+screenreader=@as []
+stop=@as []
+
+[settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-audio-player]
+binding='<Control><Alt>w'
+command='aimp'
+name='aimp'
+
+[settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-browser]
+binding='<Alt>p'
+command='librewolf -p'
+name='librewolf'
+
+[settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-file-manager]
+binding='<Alt>d'
+command='doublecmd'
+name='doublecmd'
+
+[settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-git-client]
+binding='<Alt>g'
+command='gitkraken'
+name='GitKraken'
+
+[settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-gradia]
+binding='<Alt>Print'
+command='gradia --screenshot=INTERACTIVE'
+name='Gradia'
+
+[settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-screenshot]
+binding='<Control>p'
+command='flatpak run org.flameshot.Flameshot gui'
+name='screenshot'
+
+[settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-terminal]
+binding='<Alt>t'
+command='alacritty'
+name='alacritty'
+
+[shell/app-switcher]
+current-workspace-only=true
+
+[shell/extensions/arcmenu]
+arc-menu-icon=55
+disable-recently-installed-apps=false
+disable-tooltips=true
+force-menu-location='MonitorCentered'
+group-apps-alphabetically-grid-layouts=true
+hide-overview-on-startup=true
+left-panel-width=175
+menu-button-icon='resource:///org/gnome/shell/extensions/arcmenu/icons/scalable/actions/icon-a-symbolic.svg'
+menu-button-icon-size=24
+menu-button-padding=8
+menu-button-position-offset=0
+menu-layout='sleek'
+multi-lined-labels=false
+multi-monitor=true
+override-menu-theme=false
+position-in-panel='Left'
+power-options=[(0, true), (1, true), (2, true), (3, true), (4, false), (5, false), (6, false), (7, false)]
+right-panel-width=315
+search-entry-border-radius=(true, 25)
+show-category-sub-menus=false
+vert-separator=true
+windows-disable-frequent-apps=true
+windows-disable-pinned-apps=false
+
+[shell/extensions/blur-my-shell/applications]
+blur=true
+blur-on-overview=false
+corner-when-maximized=true
+dynamic-opacity=false
+enable-all=false
+opacity=255
+static-blur=true
+unblur-when-fullscreen=false
+
+[shell/extensions/blur-my-shell/dash-to-panel]
+blur-original-panel=true
+
+[shell/extensions/blur-my-shell/panel]
+override-background=true
+override-background-dynamically=false
+style-panel=0
+unblur-in-overview=true
+
+[shell/extensions/blur-my-shell/popup]
+blur=true
+override-background=true
+preserve-shell-theme=false
+screenshot-corner-radius=36
+static-blur=true
+
+[shell/extensions/color-picker]
+default-format=uint32 0
+enable-format=true
+enable-preview=true
+persistent-mode=false
+preview-style=uint32 1
+
+[shell/extensions/dash-to-panel]
+animate-appicon-hover=false
+animate-appicon-hover-animation-extent={'RIPPLE': 4, 'PLANK': 4, 'SIMPLE': 1}
+appicon-margin=1
+appicon-padding=4
+appicon-style='NORMAL'
+click-action='RAISE'
+dot-color-1='#deddda'
+dot-color-2='#deddda'
+dot-color-3='#deddda'
+dot-color-4='#deddda'
+dot-color-dominant=false
+dot-color-override=true
+dot-color-unfocused-1='#9a9996'
+dot-color-unfocused-2='#9a9996'
+dot-color-unfocused-3='#9a9996'
+dot-color-unfocused-4='#9a9996'
+dot-color-unfocused-different=true
+dot-position='BOTTOM'
+dot-size=1
+dot-style-focused='METRO'
+dot-style-unfocused='METRO'
+focus-highlight-dominant=false
+focus-highlight-opacity=25
+global-border-radius=0
+group-apps=false
+group-apps-label-max-width=160
+group-apps-underline-unfocused=false
+group-apps-use-fixed-width=false
+group-apps-use-launchers=false
+hide-overview-on-startup=true
+highlight-appicon-hover=true
+hotkeys-overlay-combo='TEMPORARILY'
+isolate-monitors=true
+isolate-workspaces=true
+multi-monitors=true
+overview-click-to-exit=true
+progress-show-count=true
+scroll-icon-action='NOTHING'
+scroll-panel-action='CHANGE_VOLUME'
+scroll-panel-delay=0
+scroll-panel-show-ws-popup=false
+show-apps-icon-file=''
+show-favorites=true
+show-favorites-all-monitors=true
+show-running-apps=true
+show-window-controls=false
+stockgs-keep-dash=false
+stockgs-keep-top-panel=false
+stockgs-panelbtn-click-only=false
+taskbar-locked=false
+trans-gradient-bottom-opacity=0.29999999999999999
+trans-gradient-top-opacity=0.20000000000000001
+trans-panel-opacity=0.20000000000000001
+trans-use-custom-bg=false
+trans-use-custom-gradient=false
+trans-use-custom-opacity=true
+trans-use-dynamic-opacity=false
+window-preview-title-position='TOP'
+
+[shell/extensions/smart-auto-move]
+activate-workspace=false
+sync-mode='IGNORE'
+
+[shell/keybindings]
+focus-active-notification=@as []
+open-new-window-application-1=@as []
+open-new-window-application-2=@as []
+open-new-window-application-3=@as []
+open-new-window-application-4=@as []
+screenshot-window=@as []
+show-screen-recording-ui=@as []
+show-screenshot-ui=['Print']
+switch-to-application-1=@as []
+switch-to-application-2=@as []
+switch-to-application-3=@as []
+switch-to-application-4=@as []
+toggle-application-view=@as []
+toggle-message-tray=@as []
+toggle-quick-settings=@as []
+
+[shell/window-switcher]
+current-workspace-only=false
