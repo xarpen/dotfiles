@@ -200,7 +200,16 @@ _dotfiles_select_home() { _dotfiles_extend_selection beginning-of-line }
 _dotfiles_select_end() { _dotfiles_extend_selection end-of-line }
 
 _dotfiles_home() { REGION_ACTIVE=0; zle .beginning-of-line }
-_dotfiles_end() { REGION_ACTIVE=0; zle .end-of-line }
+_dotfiles_end() {
+  REGION_ACTIVE=0
+  # zsh-autosuggestions skips widget names beginning with an underscore.
+  # Accept explicitly when End is pressed at the end of the buffer.
+  if (( CURSOR == ${#BUFFER} && ${+widgets[autosuggest-accept]} )) && [[ -n $POSTDISPLAY ]]; then
+    zle autosuggest-accept
+  else
+    zle .end-of-line
+  fi
+}
 _dotfiles_buffer_start() { REGION_ACTIVE=0; CURSOR=0 }
 _dotfiles_buffer_end() { REGION_ACTIVE=0; CURSOR=${#BUFFER} }
 
@@ -276,6 +285,8 @@ for _keymap in emacs viins; do
   bindkey -M "$_keymap" '^[[F' _dotfiles_end
   bindkey -M "$_keymap" '^[OH' _dotfiles_home
   bindkey -M "$_keymap" '^[OF' _dotfiles_end
+  bindkey -M "$_keymap" '^[[4~' _dotfiles_end
+  bindkey -M "$_keymap" '^[[8~' _dotfiles_end
   bindkey -M "$_keymap" '^[[1;2D' _dotfiles_select_left
   bindkey -M "$_keymap" '^[[1;2C' _dotfiles_select_right
   bindkey -M "$_keymap" '^[[1;6D' _dotfiles_select_word_left
@@ -308,10 +319,6 @@ for _plugin in zsh-autosuggestions zsh-syntax-highlighting; do
     "/usr/share/zsh/plugins/$_plugin/$_plugin.zsh"; do
     if [[ -r $_file ]]; then
       source "$_file"
-      if [[ $_plugin == zsh-autosuggestions ]] && (( ! ${ZSH_AUTOSUGGEST_ACCEPT_WIDGETS[(I)_dotfiles_end]} )); then
-        # Accept history suggestions with the custom End widget.
-        ZSH_AUTOSUGGEST_ACCEPT_WIDGETS+=(_dotfiles_end)
-      fi
       break
     fi
   done
