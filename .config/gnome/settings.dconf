@@ -147,11 +147,6 @@ binding='<Alt>Print'
 command='gradia --screenshot=INTERACTIVE'
 name='Gradia'
 
-[settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-screenshot]
-binding='<Control>p'
-command='flameshot gui'
-name='screenshot'
-
 [settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-terminal]
 binding='<Alt>t'
 command='alacritty'

@@ -38,7 +38,29 @@ fi
 schema=org.gnome.settings-daemon.plugins.media-keys
 prefix=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/
 bindings=$(gsettings get "$schema" custom-keybindings)
-for id in audio-player browser file-manager git-client gradia screenshot terminal; do
+# Remove only the obsolete Ctrl+P Flameshot shortcut, including its former
+# Flatpak command. Preserve other local bindings and do not uninstall packages.
+if [[ $bindings != '@as []' && $bindings != '[]' ]]; then
+  retained=()
+  while IFS= read -r existing; do
+    old_binding=$(dconf read "${existing}binding")
+    old_command=$(dconf read "${existing}command")
+    if [[ $old_binding == "'<Control>p'" &&
+          ( $old_command == "'flameshot gui'" ||
+            $old_command == "'flatpak run org.flameshot.Flameshot gui'" ) ]]; then
+      continue
+    fi
+    retained+=("'$existing'")
+  done < <(printf '%s\n' "$bindings" | grep -oE "'/[^']*/'" | tr -d "'")
+  if (( ${#retained[@]} )); then
+    printf -v bindings '%s, ' "${retained[@]}"
+    bindings="[${bindings%, }]"
+  else
+    bindings='@as []'
+  fi
+fi
+
+for id in audio-player browser file-manager git-client gradia terminal; do
   path="${prefix}dotfiles-${id}/"
   binding=$(dconf read "${path}binding")
   command=$(dconf read "${path}command")
@@ -54,10 +76,7 @@ for id in audio-player browser file-manager git-client gradia screenshot termina
       break
     fi
     if [[ $(dconf read "${existing}binding") == "$binding" ]]; then
-      old_command=$(dconf read "${existing}command")
-      if [[ $id == screenshot && $old_command == "'flatpak run org.flameshot.Flameshot gui'" ]]; then
-        dconf write "${existing}command" "$command"
-      elif [[ $old_command != "$command" ]]; then
+      if [[ $(dconf read "${existing}command") != "$command" ]]; then
         printf 'Keeping existing shortcut for %s\n' "$binding" >&2
       fi
       found=true

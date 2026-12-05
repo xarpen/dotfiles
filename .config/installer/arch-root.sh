@@ -15,7 +15,7 @@ surface=false
 if is_surface; then surface=true; fi
 
 required=(
-  base-devel curl dbus dconf flameshot fontconfig gdm git glib2 gnome-control-center
+  base-devel curl dbus dconf fontconfig gdm git glib2 gnome-control-center
   gnome-shell gradia jq nautilus networkmanager pipewire pipewire-pulse
   python unzip wireplumber xdg-desktop-portal-gnome zsh
 )

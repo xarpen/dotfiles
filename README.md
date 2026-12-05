@@ -19,7 +19,7 @@ The open NVIDIA kernel driver is the default for supported modern NVIDIA cards;
 existing NVIDIA driver branches are retained. Older GPUs may require manual driver selection.
 Surface kernels are installed but selecting the bootloader entry remains manual.
 The workstation profiles install system packages, AUR apps, GNOME preferences,
-compatible listed extensions, native Flameshot, open fonts and desktop configs.
+compatible listed extensions, Gradia (Alt+Print), open fonts and desktop configs.
 No Flatpak installation is used.
 
 Options:
