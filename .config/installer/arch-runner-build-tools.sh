@@ -6,5 +6,5 @@ if [[ $EUID -ne 0 || ! -f /etc/arch-release ]] || ! command -v pacman >/dev/null
   exit 1
 fi
 
-packages=(base-devel ccache clang cmake lld mold ninja)
+packages=(base-devel ccache clang cmake lld mold ninja qt6-shadertools)
 pacman -S --needed "${packages[@]}"
