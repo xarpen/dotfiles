@@ -13,7 +13,7 @@ packages=(
   gnome-remote-desktop gnome-shell-extension-appindicator gnome-shell-extensions
   gnome-tweaks gradia ifuse jq less libreoffice-fresh lld mold mono-msbuild mpv-mpris nano nautilus
   networkmanager-l2tp ninja oath-toolkit obs-studio openrgb pavucontrol-qt ripgrep samba
-  seahorse steam sublime-text subversion telegram-desktop tldr tree unison
+  qt6-shadertools seahorse steam sublime-text subversion telegram-desktop tldr tree unison
   xdg-desktop-portal-gnome zenity zoxide zsh zsh-autosuggestions zsh-completions
   zsh-syntax-highlighting
 )
