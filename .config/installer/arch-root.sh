@@ -170,6 +170,13 @@ localectl --no-convert set-x11-keymap us
 
 systemctl enable gdm.service
 
+# Turn off desktop RGB lighting at boot, without a persistent RGB server.
+if [[ $profile == desktop && -x /usr/bin/openrgb ]]; then
+  if ! bash "$script_dir/install-openrgb-off.sh"; then
+    missing+=(dotfiles-openrgb-off.service)
+  fi
+fi
+
 # Restore safe boot-time services without starting or replacing live networking.
 enable_if_present() {
   local unit=$1

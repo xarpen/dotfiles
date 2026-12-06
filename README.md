@@ -48,3 +48,24 @@ are retained. GitLab Runner is enabled only if an existing runner registration i
 Deluge daemon and VPN require their own local setup.
 Waydroid is enabled only if already initialized. Recovery does not recreate partitions,
 select a bootloader, or restore the contents of home directories.
+
+## RGB lighting
+
+The Arch desktop profile enables a one-shot `dotfiles-openrgb-off.service` at boot.
+It detects supported RGB controllers, selects Off where available, and otherwise
+uses a supported Direct, Static or Custom mode with black. No SDK server is started.
+Surface, runner and macOS profiles do not enable this service automatically.
+
+To install the service separately on an existing Arch installation with OpenRGB:
+
+```sh
+sudo bash .config/installer/install-openrgb-off.sh
+sudo systemctl start dotfiles-openrgb-off.service
+journalctl -b -u dotfiles-openrgb-off.service
+```
+
+Close any running OpenRGB GUI or server before testing. The service uses its own
+local configuration in `/var/lib/dotfiles-openrgb`. Unsupported devices, firmware
+lighting before Linux boots and other RGB applications are outside its control.
+An independently enabled OpenRGB server may override the blackout with its own profile.
+Disable automatic blackout with `sudo systemctl disable --now dotfiles-openrgb-off.service`.

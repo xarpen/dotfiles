@@ -24,6 +24,9 @@
 
 !/.config/installer/
 !/.config/installer/arch-root.sh
+!/.config/installer/install-openrgb-off.sh
+!/.config/installer/openrgb-off.sh
+!/.config/installer/dotfiles-openrgb-off.service
 !/.config/installer/arch-profile.sh
 !/.config/installer/arch-runner-build-tools.sh
 !/.config/installer/arch-user.sh

@@ -1,0 +1,17 @@
+[Unit]
+Description=Turn off supported RGB lighting at boot
+After=systemd-modules-load.service systemd-udev-trigger.service
+Before=display-manager.service openrgb.service
+ConditionPathIsExecutable=/usr/bin/openrgb
+
+[Service]
+Type=oneshot
+StateDirectory=dotfiles-openrgb
+StateDirectoryMode=0700
+Environment=QT_QPA_PLATFORM=offscreen
+ExecStartPre=-/usr/bin/udevadm settle --timeout=10
+ExecStart=/usr/local/libexec/dotfiles-openrgb-off
+TimeoutStartSec=60s
+
+[Install]
+WantedBy=multi-user.target
