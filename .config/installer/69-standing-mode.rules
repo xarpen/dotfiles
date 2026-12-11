@@ -1,0 +1,4 @@
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_VENDOR_ID}=="3554", ENV{ID_MODEL_ID}=="fa09", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_VENDOR_ID}=="1532", ENV{ID_MODEL_ID}=="009c", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_VENDOR_ID}=="1b1c", ENV{ID_MODEL_ID}=="1b40", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_VENDOR_ID}=="1532", ENV{ID_MODEL_ID}=="0098", TAG+="uaccess"

@@ -1,275 +1,223 @@
 #include <gio/gio.h>
-#include <memory>
+#include <libudev.h>
 #include <linux/input.h>
-#include <sys/file.h>
 #include <sys/ioctl.h>
-#include <sys/wait.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <unistd.h>
+#include <signal.h>
+
 #include <chrono>
+#include <cerrno>
+#include <cstring>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include <cstdlib>
-#include <cerrno>
-#include <cstring>
 
 namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
-using Group = std::vector<std::string>;
-const std::string deviceDirectory = "/dev/input/by-id/";
-const Group topDevices = {
-    "usb-CX_2.4G_Wireless_Receiver-event-kbd",
-    "usb-CX_2.4G_Wireless_Receiver-event-if01",
-    "usb-CX_2.4G_Wireless_Receiver-if01-event-mouse",
-    "usb-Razer_Razer_DeathAdder_V2_X_HyperSpeed_000000000000-event-mouse",
-    "usb-Razer_Razer_DeathAdder_V2_X_HyperSpeed_000000000000-event-if01",
-    "usb-Razer_Razer_DeathAdder_V2_X_HyperSpeed_000000000000-event-if03",
-    "usb-Razer_Razer_DeathAdder_V2_X_HyperSpeed_000000000000-if01-event-kbd",
-    "usb-Razer_Razer_DeathAdder_V2_X_HyperSpeed_000000000000-if01-event-mouse",
-    "usb-Razer_Razer_DeathAdder_V2_X_HyperSpeed_000000000000-if02-event-kbd"
-};
-const Group bottomDevices = {
-    "usb-Corsair_Corsair_Gaming_K63_Keyboard_08044021AF961C8260CB1A7AF5001C06-event-kbd",
-    "usb-Corsair_Corsair_Gaming_K63_Keyboard_08044021AF961C8260CB1A7AF5001C06-event-if00",
-    "usb-Razer_Razer_DeathAdder_Essential-event-mouse",
-    "usb-Razer_Razer_DeathAdder_Essential-event-if01",
-    "usb-Razer_Razer_DeathAdder_Essential-if01-event-kbd",
-    "usb-Razer_Razer_DeathAdder_Essential-if02-event-kbd"
-};
-const std::string watcherUnit = "dotfiles-standing-keyboard.service";
-
-class FileDescriptor {
-public:
-    explicit FileDescriptor(int descriptor) : descriptor_(descriptor) {
-        if (descriptor_ < 0) {
-            throw std::runtime_error(std::strerror(errno));
-        }
-    }
-
-    ~FileDescriptor() {
-        close(descriptor_);
-    }
-
-    FileDescriptor(const FileDescriptor&) = delete;
-    FileDescriptor& operator=(const FileDescriptor&) = delete;
-
-    int get() const {
-        return descriptor_;
-    }
-
-private:
-    int descriptor_;
-};
-
-int runCommand(const std::vector<std::string>& arguments) {
-    std::vector<char*> command;
-    for (const auto& argument : arguments) {
-        command.push_back(const_cast<char*>(argument.c_str()));
-    }
-    command.push_back(nullptr);
-
-    const pid_t child = fork();
-    if (child < 0) {
-        throw std::runtime_error("fork failed");
-    }
-    if (child == 0) {
-        execvp(command.front(), command.data());
-        _exit(127);
-    }
-
-    int status = 0;
-    while (waitpid(child, &status, 0) < 0) {
-        if (errno != EINTR) {
-            throw std::runtime_error("waitpid failed");
-        }
-    }
-    return WIFEXITED(status) ? WEXITSTATUS(status) : 1;
-}
-
-fs::path inhibitedPath(const std::string& device) {
-    const auto node = fs::canonical(deviceDirectory + device);
-    return fs::path("/sys/class/input") / node.filename() / "device/inhibited";
-}
-
-void setInhibited(const std::string& device, bool inhibited) {
-    const auto path = inhibitedPath(device);
-    std::ofstream stream(path);
-    stream << (inhibited ? '1' : '0');
-    stream.close();
-    if (!stream) {
-        throw std::runtime_error("Cannot write " + path.string());
-    }
-}
-
-bool isInhibited(const std::string& device) {
-    std::ifstream stream(inhibitedPath(device));
-    int value = 0;
-    if (!(stream >> value)) {
-        throw std::runtime_error("Cannot read device state: " + device);
-    }
-    return value != 0;
-}
-
-bool resetDevices() {
-    bool success = true;
-    for (const auto* group : {&topDevices, &bottomDevices}) {
-        for (const auto& device : *group) {
-            try {
-                setInhibited(device, false);
-            } catch (const std::exception& error) {
-                std::cerr << error.what() << '\n';
-                success = false;
-            }
-        }
-    }
-    return success;
-}
-
-void notify(const std::string& message) {
-    std::cout << message << '\n';
-    try {
-        runCommand({"notify-send", "Standing Mode", message});
-    } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
-    }
-}
 
 constexpr auto holdDuration = std::chrono::seconds(5);
+constexpr auto scanInterval = std::chrono::milliseconds(250);
 constexpr std::size_t bitsPerWord = sizeof(unsigned long) * 8;
+constexpr char serviceName[] = "standing-mode.service";
+
+enum class Desk { Bottom, Top };
+
+struct Hardware {
+    const char* vendor;
+    const char* product;
+    Desk desk;
+    bool keyboard;
+};
+
+constexpr Hardware hardware[] = {
+    {"3554", "fa09", Desk::Top, true},
+    {"1532", "009c", Desk::Top, false},
+    {"1b1c", "1b40", Desk::Bottom, true},
+    {"1532", "0098", Desk::Bottom, false}
+};
+
+volatile sig_atomic_t requestedToggle = 0;
+volatile sig_atomic_t requestedReset = 0;
+volatile sig_atomic_t stopping = 0;
+
+void handleSignal(int signal) {
+    if (signal == SIGUSR1) {
+        requestedToggle = 1;
+    } else if (signal == SIGUSR2) {
+        requestedReset = 1;
+    } else {
+        stopping = 1;
+    }
+}
+
+void installSignals() {
+    struct sigaction action{};
+    action.sa_handler = handleSignal;
+    sigemptyset(&action.sa_mask);
+    for (int signal : {SIGUSR1, SIGUSR2, SIGTERM, SIGINT}) {
+        if (sigaction(signal, &action, nullptr) < 0) {
+            throw std::runtime_error("Cannot install signal handler");
+        }
+    }
+}
 
 bool containsPause(const unsigned long* keys) {
     return (keys[KEY_PAUSE / bitsPerWord] &
             (1UL << (KEY_PAUSE % bitsPerWord))) != 0;
 }
 
-class PauseHold {
-public:
-    void consume(const input_event& event) {
-        if (event.type == EV_SYN && event.code == SYN_DROPPED) {
-            dropped_ = true;
-            held_ = false;
-        } else if (dropped_) {
-            if (event.type == EV_SYN && event.code == SYN_REPORT) {
-                dropped_ = false;
-            }
-        } else if (event.type == EV_KEY && event.code == KEY_PAUSE) {
-            if (event.value == 1) {
-                held_ = true;
-                deadline_ = Clock::now() + holdDuration;
-            } else if (event.value == 0) {
-                held_ = false;
-            }
+std::string property(udev_device* device, const char* name) {
+    const char* value = udev_device_get_property_value(device, name);
+    return value ? value : "";
+}
+
+struct Device {
+    std::string node;
+    Desk desk;
+    bool keyboard;
+    int fd = -1;
+    bool grabbed = false;
+    bool pauseCapable = false;
+    bool held = false;
+    bool consumed = false;
+    bool dropped = false;
+    Clock::time_point deadline{};
+
+    Device(std::string path, Desk group, bool isKeyboard)
+        : node(std::move(path)), desk(group), keyboard(isKeyboard) {
+        fd = open(node.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+        if (fd < 0) {
+            throw std::runtime_error(node + ": open: " + std::strerror(errno));
+        }
+        unsigned long keys[(KEY_MAX + bitsPerWord) / bitsPerWord] = {};
+        pauseCapable = keyboard &&
+            ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keys), keys) >= 0 &&
+            containsPause(keys);
+        if (pauseCapable && ioctl(fd, EVIOCGKEY(sizeof keys), keys) >= 0) {
+            held = containsPause(keys);
+            consumed = held;
         }
     }
 
-    int timeout() const {
-        if (!held_) {
-            return -1;
-        }
-        const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(
-            deadline_ - Clock::now()).count();
-        return remaining > 0 ? static_cast<int>(remaining + 1) : 0;
+    ~Device() {
+        close(fd); // Closing the descriptor also releases EVIOCGRAB.
     }
 
-    bool expired() {
-        if (!held_ || Clock::now() < deadline_) {
-            return false;
+    Device(const Device&) = delete;
+    Device& operator=(const Device&) = delete;
+
+    void grab(bool enable) {
+        if (grabbed == enable) {
+            return;
         }
-        held_ = false;
-        return true;
+        if (ioctl(fd, EVIOCGRAB, enable ? 1 : 0) < 0) {
+            throw std::runtime_error(node + ": EVIOCGRAB: " + std::strerror(errno));
+        }
+        grabbed = enable;
     }
 
-private:
-    bool held_ = false;
-    bool dropped_ = false;
-    Clock::time_point deadline_{};
+    bool pauseDown() const {
+        unsigned long keys[(KEY_MAX + bitsPerWord) / bitsPerWord] = {};
+        return ioctl(fd, EVIOCGKEY(sizeof keys), keys) >= 0 && containsPause(keys);
+    }
 };
 
-void watchKeyboard(const std::string& device, const std::string& executable,
-                   const fs::path& readyPath) {
-    FileDescriptor keyboard(open((deviceDirectory + device).c_str(),
-                                 O_RDONLY | O_NONBLOCK | O_CLOEXEC));
-    unsigned long keys[(KEY_MAX + bitsPerWord) / bitsPerWord] = {};
+using Devices = std::map<std::string, std::unique_ptr<Device>>;
 
-    if (ioctl(keyboard.get(), EVIOCGBIT(EV_KEY, sizeof keys), keys) < 0 ||
-        !containsPause(keys)) {
-        throw std::runtime_error("KEY_PAUSE unavailable");
-    }
-    if (ioctl(keyboard.get(), EVIOCGRAB, 1) < 0) {
-        throw std::runtime_error("Keyboard grab failed");
+bool discover(udev* context, Devices& devices) {
+    std::unique_ptr<udev_enumerate, decltype(&udev_enumerate_unref)> enumeration(
+        udev_enumerate_new(context), udev_enumerate_unref);
+    if (!enumeration || udev_enumerate_add_match_subsystem(enumeration.get(), "input") < 0 ||
+        udev_enumerate_scan_devices(enumeration.get()) < 0) {
+        throw std::runtime_error("Input enumeration failed");
     }
 
-    // Publish readiness only after acquiring the exclusive grab.
-    const auto temporaryPath = readyPath.string() + ".tmp";
-    std::ofstream ready(temporaryPath);
-    ready << getpid();
-    ready.close();
-    if (!ready) {
-        throw std::runtime_error("Ready file failed");
+    std::map<std::string, const Hardware*> found;
+    udev_list_entry* entry;
+    udev_list_entry_foreach(entry, udev_enumerate_get_list_entry(enumeration.get())) {
+        std::unique_ptr<udev_device, decltype(&udev_device_unref)> device(
+            udev_device_new_from_syspath(context, udev_list_entry_get_name(entry)),
+            udev_device_unref);
+        if (!device) {
+            continue;
+        }
+        const char* node = udev_device_get_devnode(device.get());
+        if (!node || std::string(node).rfind("/dev/input/event", 0) != 0) {
+            continue;
+        }
+        for (const auto& match : hardware) {
+            if (property(device.get(), "ID_VENDOR_ID") == match.vendor &&
+                property(device.get(), "ID_MODEL_ID") == match.product) {
+                found.emplace(node, &match);
+                break;
+            }
+        }
     }
-    fs::rename(temporaryPath, readyPath);
 
-    PauseHold hold;
-    pollfd descriptor{keyboard.get(), POLLIN, 0};
-
-    for (;;) {
-        const int result = poll(&descriptor, 1, hold.timeout());
-        if (result < 0) {
-            if (errno == EINTR) {
-                continue;
-            }
-            throw std::runtime_error("poll failed");
+    bool complete = true;
+    for (auto it = devices.begin(); it != devices.end();) {
+        if (!found.count(it->first)) {
+            it = devices.erase(it);
+        } else {
+            ++it;
         }
-        if (descriptor.revents & (POLLERR | POLLHUP | POLLNVAL)) {
-            throw std::runtime_error("Keyboard disconnected");
-        }
-        if (descriptor.revents & POLLIN) {
-            input_event event{};
-            ssize_t count;
-            while ((count = read(keyboard.get(), &event, sizeof event)) ==
-                   static_cast<ssize_t>(sizeof event)) {
-                hold.consume(event);
-            }
-            if (count == 0 || count > 0 ||
-                (count < 0 && errno != EAGAIN && errno != EINTR)) {
-                throw std::runtime_error("Keyboard read failed");
+    }
+    for (const auto& [node, match] : found) {
+        if (!devices.count(node)) {
+            try {
+                devices.emplace(node, std::make_unique<Device>(
+                    node, match->desk, match->keyboard));
+            } catch (const std::exception& error) {
+                std::cerr << error.what() << '\n';
+                complete = false;
             }
         }
+    }
+    return complete;
+}
 
-        if (hold.expired()) {
-            if (ioctl(keyboard.get(), EVIOCGKEY(sizeof keys), keys) < 0) {
-                throw std::runtime_error("Key state failed");
-            }
-            if (containsPause(keys)) {
-                // The transition must survive stopping this watcher unit.
-                runCommand({"systemd-run", "--user", "--collect", "--quiet",
-                            executable, "from-hold", std::to_string(getpid())});
-            }
+bool hasKeyboard(const Devices& devices, Desk desk) {
+    for (const auto& [node, device] : devices) {
+        if (device->desk == desk && device->pauseCapable) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void releaseAll(Devices& devices) {
+    for (auto& [node, device] : devices) {
+        try {
+            device->grab(false);
+        } catch (const std::exception& error) {
+            std::cerr << error.what() << '\n';
         }
     }
 }
 
-void stopWatcher(const fs::path& readyPath) {
-    runCommand({"systemctl", "--user", "stop", watcherUnit});
-    fs::remove(readyPath);
-}
-
-void validateDevices() {
-    for (const auto* group : {&topDevices, &bottomDevices}) {
-        for (const auto& device : *group) {
-            if (access(inhibitedPath(device).c_str(), W_OK) < 0) {
-                throw std::runtime_error("Device not writable: " + device);
+void applyInputMode(Devices& devices, Desk active, bool enabled) {
+    // Release the active desk before grabbing anything else.
+    for (auto& [node, device] : devices) {
+        if (!enabled || device->desk == active) {
+            device->grab(false);
+        }
+    }
+    if (enabled) {
+        for (auto& [node, device] : devices) {
+            if (device->desk != active) {
+                device->grab(true);
             }
         }
     }
 }
-
-
 // Mutter uses a fresh configuration serial for each display transaction.
 void configureDisplays(bool standing) {
     GError* error = nullptr;
@@ -376,60 +324,141 @@ void configureDisplays(bool standing) {
          g_variant_builder_end(&properties)));
 }
 
-void switchMode(bool currentlyOn, const std::string& executable,
-                const fs::path& readyPath) {
-    validateDevices();
-    const auto& active = currentlyOn ? bottomDevices : topDevices;
-    const auto& inactive = currentlyOn ? topDevices : bottomDevices;
 
-    try {
-        stopWatcher(readyPath);
-        for (const auto& device : active) {
-            setInhibited(device, false);
-        }
+void publishStatus(const fs::path& path, const char* status) {
+    std::ofstream stream(path);
+    stream << status << '\n';
+}
 
-        // Keep the primary keyboard readable; inhibit the other interfaces.
-        setInhibited(inactive.front(), false);
-        if (runCommand({"systemd-run", "--user", "--collect", "--quiet",
-                        "--unit=" + watcherUnit, executable, "watch",
-                        inactive.front()}) != 0) {
-            throw std::runtime_error("Watcher launch failed");
-        }
-
-        for (int attempt = 0; attempt < 50 && !fs::exists(readyPath); ++attempt) {
-            usleep(100000);
-        }
-        if (!fs::exists(readyPath) ||
-            runCommand({"systemctl", "--user", "is-active", "--quiet", watcherUnit}) != 0) {
-            throw std::runtime_error("Watcher not ready");
-        }
-
-        for (std::size_t index = 1; index < inactive.size(); ++index) {
-            setInhibited(inactive[index], true);
-        }
-    } catch (...) {
-        try {
-            stopWatcher(readyPath);
-        } catch (const std::exception& error) {
-            std::cerr << error.what() << '\n';
-        }
-        resetDevices();
-        throw;
+void runService(const fs::path& statusPath) {
+    installSignals();
+    std::unique_ptr<udev, decltype(&udev_unref)> context(udev_new(), udev_unref);
+    if (!context) {
+        throw std::runtime_error("Cannot initialize udev");
     }
 
-    try {
-        configureDisplays(!currentlyOn);
-    } catch (...) {
-        try {
-            stopWatcher(readyPath);
-        } catch (const std::exception& error) {
-            std::cerr << error.what() << '\n';
-        }
-        resetDevices();
-        throw;
-    }
+    Devices devices;
+    Desk active = Desk::Bottom;
+    bool enabled = true;
+    bool displayPending = true;
+    auto nextScan = Clock::now();
 
-    notify(currentlyOn ? "OFF" : "ON");
+    while (!stopping) {
+        if (Clock::now() >= nextScan) {
+            const bool complete = discover(context.get(), devices);
+            nextScan = Clock::now() + scanInterval;
+            try {
+                const bool safe = complete && hasKeyboard(devices, active);
+                applyInputMode(devices, active, enabled && safe);
+                publishStatus(statusPath, !enabled ? "RESET" :
+                    !safe ? "WAITING FOR KEYBOARD" : active == Desk::Top ? "ON" : "OFF");
+            } catch (const std::exception& error) {
+                std::cerr << error.what() << '\n';
+                releaseAll(devices);
+                publishStatus(statusPath, "INPUT ERROR");
+            }
+        }
+
+        std::vector<pollfd> descriptors;
+        std::vector<std::string> nodes;
+        for (const auto& [node, device] : devices) {
+            descriptors.push_back({device->fd, POLLIN, 0});
+            nodes.push_back(node);
+        }
+        const int result = poll(descriptors.data(), descriptors.size(), 50);
+        if (result < 0 && errno != EINTR) {
+            throw std::runtime_error("poll failed");
+        }
+
+        bool toggle = requestedToggle != 0;
+        requestedToggle = 0;
+        if (requestedReset) {
+            requestedReset = 0;
+            enabled = false;
+            active = Desk::Bottom;
+            releaseAll(devices);
+            displayPending = true;
+            toggle = false;
+        }
+
+        for (std::size_t i = 0; i < descriptors.size(); ++i) {
+            auto& device = *devices.at(nodes[i]);
+            const auto events = descriptors[i].revents;
+            if (events & (POLLERR | POLLHUP | POLLNVAL)) {
+                devices.erase(nodes[i]);
+                nextScan = Clock::now();
+                continue;
+            }
+            if (events & POLLIN) {
+                input_event event{};
+                while (read(device.fd, &event, sizeof event) == sizeof event) {
+                    if (event.type == EV_SYN && event.code == SYN_DROPPED) {
+                        device.dropped = true;
+                        device.held = false;
+                    } else if (device.dropped) {
+                        if (event.type == EV_SYN && event.code == SYN_REPORT) {
+                            device.dropped = false;
+                            device.held = device.pauseDown();
+                            device.consumed = device.held;
+                        }
+                    } else if (device.pauseCapable && event.type == EV_KEY &&
+                               event.code == KEY_PAUSE) {
+                        if (event.value == 0) {
+                            device.held = false;
+                            device.consumed = false;
+                        } else if (event.value == 1 && !device.held) {
+                            device.held = true;
+                            device.deadline = Clock::now() + holdDuration;
+                            if (device.desk == active || !enabled) {
+                                toggle = true;
+                                device.consumed = true;
+                            }
+                        }
+                    }
+                }
+            }
+            if (device.held && !device.consumed && !device.dropped &&
+                Clock::now() >= device.deadline && device.pauseDown()) {
+                device.consumed = true;
+                toggle = true;
+            }
+        }
+
+        if (toggle) {
+            const Desk target = active == Desk::Top ? Desk::Bottom : Desk::Top;
+            if (hasKeyboard(devices, target)) {
+                try {
+                    applyInputMode(devices, target, true);
+                    active = target;
+                    enabled = true;
+                    displayPending = true;
+                    for (auto& [node, device] : devices) {
+                        if (device->held) {
+                            device->consumed = true;
+                        }
+                    }
+                } catch (const std::exception& error) {
+                    std::cerr << error.what() << '\n';
+                    releaseAll(devices);
+                    enabled = false;
+                }
+            } else {
+                std::cerr << "Target keyboard unavailable; switch ignored\n";
+            }
+        }
+
+        if (displayPending) {
+            try {
+                configureDisplays(active == Desk::Top && enabled);
+                displayPending = false;
+            } catch (const std::exception& error) {
+                std::cerr << "Display configuration: " << error.what() << '\n';
+                displayPending = false;
+            }
+        }
+    }
+    releaseAll(devices);
+    fs::remove(statusPath);
 }
 
 int main(int argc, char** argv) {
@@ -438,55 +467,30 @@ int main(int argc, char** argv) {
         if (!runtime) {
             throw std::runtime_error("XDG_RUNTIME_DIR missing");
         }
-
-        const auto directory = fs::path(runtime) / "standing-mode";
-        fs::create_directory(directory);
-        fs::permissions(directory, fs::perms::owner_all);
-        const auto readyPath = directory / "ready";
-        const auto executable = fs::canonical("/proc/self/exe").string();
+        const auto statusPath = fs::path(runtime) / "standing-mode.status";
         const std::string command = argc > 1 ? argv[1] : "toggle";
-
-        if (command == "watch" && argc == 3) {
-            watchKeyboard(argv[2], executable, readyPath);
+        if (command == "service") {
+            runService(statusPath);
             return 0;
         }
-
-        FileDescriptor lock(open((directory / "lock").c_str(),
-                                 O_CREAT | O_RDWR | O_CLOEXEC, 0600));
-        if (flock(lock.get(), LOCK_EX | LOCK_NB) < 0) {
-            if (errno == EWOULDBLOCK) {
-                return 0;
-            }
-            throw std::runtime_error("Lock failed");
-        }
-
-        if (command == "from-hold") {
-            std::string watcherPid;
-            std::ifstream(readyPath) >> watcherPid;
-            if (argc != 3 || watcherPid != argv[2]) {
-                return 0;
-            }
-        } else if (command != "toggle" && command != "reset" && command != "status") {
-            std::cerr << "Usage: standing-mode [toggle|reset|status]\n";
-            return 2;
-        }
-
-        if (command == "reset") {
-            stopWatcher(readyPath);
-            const bool success = resetDevices();
-            configureDisplays(false);
-            notify(success ? "RESET" : "RESET INCOMPLETE");
-            return success ? 0 : 1;
-        }
-
-        const bool currentlyOn = isInhibited(bottomDevices[1]);
         if (command == "status") {
-            std::cout << (currentlyOn ? "ON" : "OFF") << '\n';
+            std::ifstream status(statusPath);
+            std::string value;
+            if (!std::getline(status, value)) {
+                std::cerr << "Service not running\n";
+                return 1;
+            }
+            std::cout << value << '\n';
             return 0;
         }
-
-        switchMode(currentlyOn, executable, readyPath);
-        return 0;
+        if (command == "toggle" || command == "reset") {
+            const char* signal = command == "toggle" ? "--signal=SIGUSR1" : "--signal=SIGUSR2";
+            execlp("systemctl", "systemctl", "--user", "kill", "--kill-whom=main",
+                   signal, serviceName, static_cast<char*>(nullptr));
+            throw std::runtime_error("Cannot execute systemctl");
+        }
+        std::cerr << "Usage: standing-mode [toggle|reset|status]\n";
+        return 2;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
