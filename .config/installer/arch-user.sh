@@ -66,6 +66,10 @@ if (( ${#failed[@]} )); then
   partial=true
 fi
 
+if [[ $profile == desktop ]]; then
+  if ! bash "$script_dir/install-standing-mode.sh"; then partial=true; fi
+fi
+
 # Apply portable GNOME preferences and shortcuts.
 if bash "$script_dir/../gnome/apply.sh"; then :
 else
