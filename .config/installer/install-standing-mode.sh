@@ -9,7 +9,9 @@ done
 mkdir -p "$bin"
 tmp=$(mktemp -d "$bin/.standing-install.XXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
-c++ -std=c++17 -O2 -Wall -Wextra -Werror "$dir/standing-mode.cpp" -o "$tmp/standing-mode"
+pkg-config --exists gio-2.0 || { echo "Install glib2 and pkgconf first." >&2; exit 1; }
+c++ -std=c++17 -O2 -Wall -Wextra -Werror $(pkg-config --cflags gio-2.0) \
+  "$dir/standing-mode.cpp" -o "$tmp/standing-mode" $(pkg-config --libs gio-2.0)
 if [[ -e "$bin/toggle-standing.zsh" && ! -L "$bin/toggle-standing.zsh" ]]; then
   mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}"
   backup=$(mktemp -d "${XDG_STATE_HOME:-$HOME/.local/state}/standing-backup.XXXXXX")
